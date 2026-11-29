@@ -6,10 +6,11 @@ import {
   Fan, 
   Printer, 
   X, 
-  Calendar, 
   Award, 
-  CheckCircle2, 
-  Building 
+  MapPin,
+  Mail,
+  User,
+  Phone
 } from 'lucide-react';
 
 interface DigitalWarrantyCardProps {
@@ -27,6 +28,16 @@ export const DigitalWarrantyCard: React.FC<DigitalWarrantyCardProps> = ({
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const formatExpiry = (expiryDate?: string) => {
+    if (!expiryDate) {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() + 2);
+      return d.toLocaleDateString();
+    }
+    const parsed = new Date(expiryDate);
+    return isNaN(parsed.getTime()) ? '24 Months Active' : parsed.toLocaleDateString();
   };
 
   return (
@@ -51,7 +62,7 @@ export const DigitalWarrantyCard: React.FC<DigitalWarrantyCardProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="p-1 rounded-full text-slate-400 hover:text-slate-600 no-print"
+              className="p-1 rounded-full text-slate-400 hover:text-slate-600 no-print cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -103,17 +114,22 @@ export const DigitalWarrantyCard: React.FC<DigitalWarrantyCardProps> = ({
                 <span className="font-bold text-slate-900 truncate block mt-0.5">{profile.name}</span>
               </div>
               <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Registered Mobile</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase block">Contact Mobile</span>
                 <span className="font-mono font-bold text-slate-900 block mt-0.5">{profile.phone}</span>
               </div>
-              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Cashback UPI</span>
-                <span className="font-mono font-bold text-emerald-700 truncate block mt-0.5">{profile.upiId}</span>
+              <div className="col-span-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                <span className="text-[10px] text-slate-400 font-bold uppercase block">Installation Address</span>
+                <span className="font-medium text-slate-800 text-[11px] block mt-0.5">{profile.address || 'Registered Residential Address'}</span>
               </div>
-              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Warranty Expiry</span>
-                <span className="font-bold text-slate-900 block mt-0.5">
-                  {new Date(unit.warranty?.expiryDate || Date.now()).toLocaleDateString()}
+              <div className="col-span-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase block">Warranty Validity</span>
+                  <span className="font-bold text-emerald-700 block mt-0.5">
+                    Valid Until: {formatExpiry(unit.warranty?.expiryDate)}
+                  </span>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px] uppercase">
+                  Covered
                 </span>
               </div>
             </div>
@@ -138,14 +154,14 @@ export const DigitalWarrantyCard: React.FC<DigitalWarrantyCardProps> = ({
         <div className="p-4 bg-slate-100 flex items-center justify-between gap-3 no-print">
           <button
             onClick={handlePrint}
-            className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
+            className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Print Official Warranty Card</span>
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-2.5 bg-white hover:bg-slate-200 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-all"
+            className="px-4 py-2.5 bg-white hover:bg-slate-200 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
           >
             Close
           </button>
@@ -155,4 +171,3 @@ export const DigitalWarrantyCard: React.FC<DigitalWarrantyCardProps> = ({
     </div>
   );
 };
-

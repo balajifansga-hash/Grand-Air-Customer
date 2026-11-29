@@ -3,11 +3,10 @@ import { CustomerProfile } from '../types';
 import { 
   User, 
   Phone, 
-  CreditCard, 
+  MapPin, 
   Mail, 
   ShieldCheck, 
   ArrowRight, 
-  Gift, 
   Sparkles,
   Fan
 } from 'lucide-react';
@@ -27,14 +26,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 }) => {
   const [name, setName] = useState(initialProfile?.name || '');
   const [phone, setPhone] = useState(initialProfile?.phone || '');
-  const [upiId, setUpiId] = useState(initialProfile?.upiId || '');
+  const [address, setAddress] = useState(initialProfile?.address || '');
   const [email, setEmail] = useState(initialProfile?.email || '');
   const [error, setError] = useState('');
 
   useEffect(() => {
     setName(initialProfile?.name || '');
     setPhone(initialProfile?.phone || '');
-    setUpiId(initialProfile?.upiId || '');
+    setAddress(initialProfile?.address || '');
     setEmail(initialProfile?.email || '');
     setError('');
   }, [initialProfile]);
@@ -42,15 +41,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('Please enter your full name / username');
+      setError('Please enter your full name');
       return;
     }
     if (!phone.trim() || phone.trim().length < 10) {
       setError('Please enter a valid 10-digit mobile number');
       return;
     }
-    if (!upiId.trim() || !upiId.includes('@')) {
-      setError('Please enter a valid UPI ID (e.g. mobile@upi or name@okhdfcbank)');
+    if (!address.trim()) {
+      setError('Please enter your home / installation address');
       return;
     }
     if (!email.trim() || !email.includes('@')) {
@@ -62,7 +61,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     onSaveProfile({
       name: name.trim(),
       phone: phone.trim(),
-      upiId: upiId.trim().toLowerCase(),
+      address: address.trim(),
       email: email.trim().toLowerCase(),
       registeredAt: initialProfile?.registeredAt || new Date().toISOString()
     });
@@ -71,7 +70,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const handleFillDemo = () => {
     setName('Rahul Sharma');
     setPhone('9876543210');
-    setUpiId('rahul.sharma@okhdfcbank');
+    setAddress('No. 42, Anna Nagar Main Road, Karur - 639001');
     setEmail('rahul.sharma@gmail.com');
     setError('');
   };
@@ -97,15 +96,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-            Customer Warranty & UPI Reward Registration
+            Customer Warranty Registration
           </h2>
           <p className="text-blue-100 text-xs mt-1 leading-relaxed">
-            Register your buyer details to scan Grand Air fan products, activate official 24-month warranties, and receive instant cashback to your UPI account.
+            Register your buyer details and installation address to scan Grand Air fan boxes and activate your official 24-month manufacturer warranty.
           </p>
 
-          <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-            <Gift className="w-3.5 h-3.5" />
-            <span>₹150 Guaranteed Cashback on QR Verification</span>
+          <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-bold">
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-300" />
+            <span>24-Month Factory Warranty & Authenticity Protection</span>
           </div>
         </div>
 
@@ -117,11 +116,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             </div>
           )}
 
-          {/* 1. Full Name / Username */}
+          {/* 1. Full Name */}
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-blue-600" />
-              <span>Full Name / Username</span>
+              <span>Full Name / Buyer Name *</span>
             </label>
             <input
               type="text"
@@ -137,7 +136,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-blue-600" />
-              <span>Mobile Phone Number</span>
+              <span>Mobile Phone Number *</span>
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-2.5 text-xs font-bold text-slate-400 font-mono">+91</span>
@@ -153,27 +152,22 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             </div>
           </div>
 
-          {/* 3. UPI ID for Cashback */}
+          {/* 3. Home / Installation Address */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                <CreditCard className="w-3.5 h-3.5 text-blue-600" />
-                <span>UPI ID (for Cashback Transfer)</span>
-              </label>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                ₹150 Credit
-              </span>
-            </div>
-            <input
-              type="text"
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-blue-600" />
+              <span>Home / Installation Address *</span>
+            </label>
+            <textarea
               required
-              value={upiId}
-              onChange={(e) => setUpiId(e.target.value)}
-              placeholder="e.g. mobile@upi or name@okhdfcbank"
-              className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-mono font-semibold placeholder-slate-400 transition-all outline-none"
+              rows={2}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="House/Flat No, Street, Area, City & Pincode"
+              className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium placeholder-slate-400 transition-all outline-none resize-none"
             />
             <p className="text-[10px] text-slate-500 mt-1">
-              Supports GPay, PhonePe, Paytm, BHIM, Cred, and bank UPI handles.
+              Your official warranty certificate will be registered to this home address.
             </p>
           </div>
 
@@ -181,7 +175,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-blue-600" />
-              <span>Email Address</span>
+              <span>Email Address (for Digital Certificate) *</span>
             </label>
             <input
               type="email"
@@ -191,9 +185,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               placeholder="e.g. rahul.sharma@gmail.com"
               className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium placeholder-slate-400 transition-all outline-none"
             />
-            <p className="text-[10px] text-slate-500 mt-1">
-              Automated warranty certificate and payment confirmation will be delivered to this email.
-            </p>
           </div>
 
           <div className="pt-2 flex gap-2">
@@ -219,4 +210,3 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     </div>
   );
 };
-

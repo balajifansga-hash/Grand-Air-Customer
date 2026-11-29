@@ -6,22 +6,20 @@ const getApiBase = (): string => {
     const customUrl = String(env.VITE_API_URL).trim();
     return customUrl.replace(/\/$/, '') + (customUrl.endsWith('/api') ? '' : '/api');
   }
-  // Always connect to live production Render backend with MongoDB Atlas & Resend
-  return 'https://grand-air-backend.onrender.com/api';
+  return 'http://localhost:5000/api';
 };
 
 const API_BASE = getApiBase();
 const STORAGE_PROFILE_KEY = 'grand_air_customer_profile';
 const STORAGE_REGISTERED_UNITS = 'grand_air_customer_registered_units';
-
 const STORAGE_EMAILS_KEY = 'grand_air_customer_emails';
 
 export const FALLBACK_MANUFACTURED_UNITS = [
   {
-    serialNumber: 'GA-CF-202611-B02-0002',
+    serialNumber: 'GA-CF-202611-B04-0012',
     productName: 'Grand Air Active Air Ceiling Fan (1200mm / 48")',
     modelNumber: 'Active Air 1200mm',
-    batchNumber: 'GA-B20261109-002',
+    batchNumber: 'GA-B20261109-004',
     verificationCode: '8K92-M4P7',
     status: 'manufactured'
   },
@@ -48,22 +46,6 @@ export const FALLBACK_MANUFACTURED_UNITS = [
     batchNumber: 'GA-B20261109-001',
     verificationCode: '5K2P-7N9A',
     status: 'manufactured'
-  },
-  {
-    serialNumber: 'GA-CF-202611-B01-0004',
-    productName: 'Grand Air Active Air Ceiling Fan (1200mm / 48")',
-    modelNumber: 'Active Air 1200mm',
-    batchNumber: 'GA-B20261109-001',
-    verificationCode: '3J8V-4M6Y',
-    status: 'manufactured'
-  },
-  {
-    serialNumber: 'GA-CF-202611-B01-0005',
-    productName: 'Grand Air Active Air Ceiling Fan (1200mm / 48")',
-    modelNumber: 'Active Air 1200mm',
-    batchNumber: 'GA-B20261109-001',
-    verificationCode: '2F7E-8Q1Z',
-    status: 'manufactured'
   }
 ];
 
@@ -72,7 +54,20 @@ export const CustomerApiService = {
   getSavedProfile(): CustomerProfile | null {
     try {
       const data = localStorage.getItem(STORAGE_PROFILE_KEY);
-      return data ? JSON.parse(data) : null;
+      if (!data || data === 'undefined' || data === 'null') return null;
+      const parsed = JSON.parse(data);
+      if (!parsed || typeof parsed !== 'object') return null;
+      
+      // Ensure safe fallback values so no undefined errors occur
+      return {
+        name: String(parsed.name || '').trim(),
+        phone: String(parsed.phone || '').trim(),
+        address: String(parsed.address || parsed.city || 'Registered Home Address').trim(),
+        city: String(parsed.city || '').trim(),
+        email: String(parsed.email || '').trim(),
+        upiId: parsed.upiId ? String(parsed.upiId).trim() : undefined,
+        registeredAt: parsed.registeredAt || new Date().toISOString()
+      };
     } catch {
       return null;
     }
@@ -80,44 +75,58 @@ export const CustomerApiService = {
 
   saveProfile(profile: CustomerProfile): void {
     try {
-      localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(profile));
+      const safeProfile: CustomerProfile = {
+        name: String(profile.name || '').trim(),
+        phone: String(profile.phone || '').trim(),
+        address: String(profile.address || '').trim(),
+        city: String(profile.city || '').trim(),
+        email: String(profile.email || '').trim().toLowerCase(),
+        upiId: profile.upiId ? String(profile.upiId).trim() : undefined,
+        registeredAt: profile.registeredAt || new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(safeProfile));
     } catch (e) {
       console.warn('Profile save warning:', e);
     }
   },
 
   clearProfile(): void {
-    localStorage.removeItem(STORAGE_PROFILE_KEY);
-    // Remove legacy unpartitioned storage key so accounts never cross-contaminate
-    localStorage.removeItem(STORAGE_REGISTERED_UNITS);
+    try {
+      localStorage.removeItem(STORAGE_PROFILE_KEY);
+      localStorage.removeItem(STORAGE_REGISTERED_UNITS);
+    } catch {}
   },
 
   // Saved appliances strictly scoped to customer's unique phone or email
-  getRegisteredAppliances(identifier?: string): ScannedUnitCertificate[] {
+  getRegisteredAppliances(identifier?: any): ScannedUnitCertificate[] {
     if (!identifier) {
       const savedProfile = this.getSavedProfile();
       identifier = savedProfile?.phone || savedProfile?.email;
     }
     if (!identifier) return [];
 
-    const key = `${STORAGE_REGISTERED_UNITS}_${identifier.trim().toLowerCase()}`;
+    const cleanId = String(identifier).trim().toLowerCase();
+    const key = `${STORAGE_REGISTERED_UNITS}_${cleanId}`;
     try {
       const data = localStorage.getItem(key);
-      return data ? JSON.parse(data) : [];
+      if (!data) return [];
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
   },
 
-  saveRegisteredAppliance(cert: ScannedUnitCertificate, identifier?: string): void {
+  saveRegisteredAppliance(cert: ScannedUnitCertificate, identifier?: any): void {
     if (!identifier) {
       const savedProfile = this.getSavedProfile();
       identifier = cert.warrantyRegistration?.customerPhone || savedProfile?.phone || cert.warrantyRegistration?.customerEmail || savedProfile?.email;
     }
     if (!identifier) return;
 
-    const key = `${STORAGE_REGISTERED_UNITS}_${identifier.trim().toLowerCase()}`;
-    const list = this.getRegisteredAppliances(identifier);
+    const cleanId = String(identifier).trim().toLowerCase();
+    const key = `${STORAGE_REGISTERED_UNITS}_${cleanId}`;
+    const list = this.getRegisteredAppliances(cleanId);
     const updated = [cert, ...list.filter(item => item.serialNumber !== cert.serialNumber)];
     try {
       localStorage.setItem(key, JSON.stringify(updated));
@@ -127,16 +136,15 @@ export const CustomerApiService = {
   },
 
   // Query registered fans from backend database with local fallback
-  async fetchCustomerRegisteredAppliances(identifier: string): Promise<ScannedUnitCertificate[]> {
+  async fetchCustomerRegisteredAppliances(identifier: any): Promise<ScannedUnitCertificate[]> {
     if (!identifier) return [];
     try {
-      const cleanId = encodeURIComponent(identifier.trim().toLowerCase());
+      const cleanId = encodeURIComponent(String(identifier).trim().toLowerCase());
       const res = await fetch(`${API_BASE}/units/customer/${cleanId}`);
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          // Cache locally for this customer
-          const key = `${STORAGE_REGISTERED_UNITS}_${identifier.trim().toLowerCase()}`;
+          const key = `${STORAGE_REGISTERED_UNITS}_${String(identifier).trim().toLowerCase()}`;
           localStorage.setItem(key, JSON.stringify(json.data));
           return json.data;
         }
@@ -145,15 +153,6 @@ export const CustomerApiService = {
       console.warn('Could not query customer units from backend:', e);
     }
     return this.getRegisteredAppliances(identifier);
-  },
-
-  async isBackendOnline(): Promise<boolean> {
-    try {
-      const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(1500) });
-      return res.ok;
-    } catch {
-      return false;
-    }
   },
 
   // Verify Serial Number from scanned QR code
@@ -235,7 +234,7 @@ export const CustomerApiService = {
     };
   },
 
-  // Claim ₹150 Cashback & Register Customer Warranty (triggers dual automated emails)
+  // Register Customer Warranty (activates 24-month warranty & triggers automated confirmation email)
   async registerCustomerWarranty(serialNumber: string, profile: CustomerProfile): Promise<{
     success: boolean;
     message: string;
@@ -254,10 +253,9 @@ export const CustomerApiService = {
           customerName: profile.name,
           customerPhone: profile.phone,
           customerEmail: profile.email,
-          customerUpiId: profile.upiId,
-          redeemAmount: 150,
-          customerCity: 'Grand Air Direct Customer',
-          dealerName: 'Official Grand Air Verification Portal'
+          customerAddress: profile.address,
+          customerCity: profile.address || 'Grand Air Customer',
+          dealerName: 'Grand Air Box Packaging QR Scan'
         })
       });
       const json = await res.json().catch(() => null);
@@ -272,38 +270,36 @@ export const CustomerApiService = {
     }
 
     // 2. High-resilience local claim & confirmation generation
-    const custHtml = `<h3>Warranty Registered Successfully</h3><p>Dear ${profile.name}, your Grand Air Active Air Ceiling Fan (${cleanSerial}) is covered for 24 months. ₹150 cashback has been processed to UPI: <strong>${profile.upiId}</strong>.</p>`;
+    const custHtml = `<h3>Warranty Activated Successfully</h3><p>Dear ${profile.name}, your Grand Air Active Air Ceiling Fan (${cleanSerial}) is covered under our 24-month comprehensive factory warranty.</p><p><strong>Registered Address:</strong> ${profile.address}</p><p><strong>Contact:</strong> ${profile.phone}</p>`;
     const mockEmailCust: EmailRecord = {
       id: `mail-cust-${Date.now()}`,
       to: profile.email || `${profile.name.toLowerCase().replace(/\s+/g, '')}@gmail.com`,
       from: 'Grand Air <balajifansga@gmail.com>',
       recipientType: 'customer',
-      subject: `🎉 Warranty Activated & ₹150 Cashback Credited - ${cleanSerial}`,
+      subject: `🎉 24-Month Warranty Activated - ${cleanSerial}`,
       sentAt: new Date().toISOString(),
       status: 'delivered',
       html: custHtml,
       bodyHtml: custHtml,
       serialNumber: cleanSerial,
       customerName: profile.name,
-      customerUpiId: profile.upiId,
-      redeemAmount: 150
+      customerAddress: profile.address
     };
 
-    const mgmtHtml = `<h3>New Customer Product Activation</h3><p>Customer: ${profile.name} (${profile.phone})<br/>Email: ${profile.email}<br/>UPI ID: ${profile.upiId}<br/>Serial: ${cleanSerial}</p>`;
+    const mgmtHtml = `<h3>New Customer Product Warranty Registration</h3><p>Customer: ${profile.name} (${profile.phone})<br/>Address: ${profile.address}<br/>Email: ${profile.email}<br/>Serial: ${cleanSerial}</p>`;
     const mockEmailMgmt: EmailRecord = {
       id: `mail-mgmt-${Date.now()}`,
       to: 'balajifansga@gmail.com',
       from: 'Grand Air System <balajifansga@gmail.com>',
       recipientType: 'management',
-      subject: `⚡ New Warranty & ₹150 Claim: ${profile.name} (${cleanSerial})`,
+      subject: `⚡ New Customer Warranty: ${profile.name} (${cleanSerial})`,
       sentAt: new Date().toISOString(),
       status: 'delivered',
       html: mgmtHtml,
       bodyHtml: mgmtHtml,
       serialNumber: cleanSerial,
       customerName: profile.name,
-      customerUpiId: profile.upiId,
-      redeemAmount: 150
+      customerAddress: profile.address
     };
 
     try {
@@ -314,14 +310,13 @@ export const CustomerApiService = {
 
     return {
       success: true,
-      message: `Warranty registered successfully! Confirmation email sent to ${profile.email} and balajifansga@gmail.com. ₹150 Cashback processing to ${profile.upiId}.`,
+      message: `24-Month Warranty activated successfully! Confirmation email sent to ${profile.email} and balajifansga@gmail.com.`,
       data: {
         registration: {
           customerName: profile.name,
           customerPhone: profile.phone,
           customerEmail: profile.email,
-          customerUpiId: profile.upiId,
-          redeemAmount: 150,
+          customerAddress: profile.address,
           registeredAt: new Date().toISOString()
         }
       }
@@ -344,28 +339,10 @@ export const CustomerApiService = {
       localEmails = JSON.parse(localStorage.getItem(STORAGE_EMAILS_KEY) || '[]');
     } catch {}
 
-    // Combine and deduplicate
     const map = new Map<string, EmailRecord>();
     [...backendEmails, ...localEmails].forEach(item => {
-      map.set(item.id, item);
+      if (item && item.id) map.set(item.id, item);
     });
     return Array.from(map.values());
-  },
-
-  // Fetch real manufactured units from database for instant verification
-  async getAvailableUnits(): Promise<any[]> {
-    try {
-      const res = await fetch(`${API_BASE}/units`);
-      if (res.ok) {
-        const json = await res.json();
-        if (Array.isArray(json.data) && json.data.length > 0) {
-          return json.data;
-        }
-      }
-    } catch {
-      // ignore
-    }
-    return FALLBACK_MANUFACTURED_UNITS;
   }
 };
-

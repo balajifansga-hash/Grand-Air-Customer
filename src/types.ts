@@ -1,8 +1,10 @@
 export interface CustomerProfile {
   name: string;
   phone: string;
-  upiId: string;
+  address: string;
+  city?: string;
   email: string;
+  upiId?: string;
   registeredAt?: string;
 }
 
@@ -40,6 +42,7 @@ export interface ScannedUnitCertificate {
     customerName: string;
     customerPhone: string;
     customerEmail?: string;
+    customerAddress?: string;
     customerUpiId?: string;
     redeemAmount?: number;
     redeemStatus?: string;
@@ -57,9 +60,9 @@ export interface EmailRecord {
   bodyHtml?: string;
   serialNumber?: string;
   customerName?: string;
+  customerAddress?: string;
   customerUpiId?: string;
   redeemAmount?: number;
   sentAt: string;
   status: 'delivered' | 'simulated' | 'pending_smtp' | 'failed';
 }
-

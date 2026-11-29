@@ -1,21 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { CustomerProfile, ScannedUnitCertificate } from '../types';
 import { 
   Fan, 
   ShieldCheck, 
-  Gift, 
   QrCode, 
-  Calendar, 
-  CheckCircle2, 
   Download, 
   Wrench, 
   Mail, 
-  CreditCard, 
-  ExternalLink,
-  ChevronRight,
-  Sparkles,
+  MapPin, 
   PhoneCall,
-  Clock
+  CheckCircle2,
+  Calendar,
+  Sparkles
 } from 'lucide-react';
 
 interface CustomerDashboardProps {
@@ -27,11 +23,21 @@ interface CustomerDashboardProps {
 
 export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   profile,
-  appliances,
+  appliances = [],
   onScanAnother,
   onInspectAppliance
 }) => {
-  const totalRewards = appliances.length * 150;
+  const safeAppliances = Array.isArray(appliances) ? appliances : [];
+
+  const formatExpiry = (expiryDate?: string) => {
+    if (!expiryDate) {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() + 2);
+      return d.toLocaleDateString();
+    }
+    const parsed = new Date(expiryDate);
+    return isNaN(parsed.getTime()) ? '24 Months Active' : parsed.toLocaleDateString();
+  };
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -41,8 +47,9 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-xl">
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                Verified Grand Air Customer
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+                <span>Verified Grand Air Buyer</span>
               </span>
               <span className="text-blue-200 text-xs font-mono">{profile.phone}</span>
             </div>
@@ -50,17 +57,17 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               Welcome, {profile.name}!
             </h1>
             <p className="text-blue-100 text-xs sm:text-sm mt-1.5 leading-relaxed">
-              Your registered Grand Air ceiling fans, official digital warranty cards, and ₹150 UPI cashback rewards are active and managed here.
+              Your registered Grand Air ceiling fans and official 24-month digital warranty certificates are active and managed here.
             </p>
 
             {/* Profile Credentials Pill */}
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
               <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center gap-1.5">
-                <CreditCard className="w-3.5 h-3.5 text-emerald-300" />
-                <span>UPI: <strong>{profile.upiId}</strong></span>
+                <MapPin className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" />
+                <span className="max-w-[260px] truncate">{profile.address || 'Installation Address'}</span>
               </div>
               <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-blue-300" />
+                <Mail className="w-3.5 h-3.5 text-blue-300 flex-shrink-0" />
                 <span>{profile.email}</span>
               </div>
             </div>
@@ -69,10 +76,10 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               onClick={onScanAnother}
-              className="flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white hover:bg-slate-100 text-blue-900 font-black text-xs shadow-lg shadow-black/10 transition-all active:scale-95 cursor-pointer"
+              className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-blue-900 font-black text-xs shadow-lg shadow-black/10 transition-all active:scale-95 cursor-pointer"
             >
               <QrCode className="w-4 h-4 text-blue-700" />
-              <span>Scan Product QR Code</span>
+              <span>Scan Box Packaging QR</span>
             </button>
           </div>
         </div>
@@ -81,7 +88,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Registered Fans */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
             <span className="text-[11px] font-bold uppercase tracking-wider">Registered Fans</span>
             <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
@@ -89,47 +96,46 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900 font-mono">{appliances.length}</span>
+            <span className="text-3xl font-black text-slate-900 font-mono">{safeAppliances.length}</span>
             <span className="text-xs text-blue-600 font-semibold">Active Units</span>
           </div>
           <p className="mt-1 text-[11px] text-slate-500">Covered under 2-year warranty</p>
         </div>
 
-        {/* Card 2: Cashback Rewards */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+        {/* Card 2: Warranty Coverage */}
+        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Redeem Rewards</span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
-              <Gift className="w-4 h-4" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Warranty Duration</span>
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+              <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-amber-600 font-mono">₹{totalRewards}</span>
-            <span className="text-xs text-amber-700 font-semibold">Earned</span>
+            <span className="text-2xl font-black text-emerald-700 font-mono">24 Months</span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-500">₹150 per scanned QR code</p>
+          <p className="mt-1 text-[11px] text-slate-500">Comprehensive manufacturer coverage</p>
         </div>
 
-        {/* Card 3: Payout Status */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+        {/* Card 3: Installation Address */}
+        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-bold uppercase tracking-wider">UPI Payout</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
-              <CreditCard className="w-4 h-4" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Registered Address</span>
+            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+              <MapPin className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-lg font-black text-emerald-700 font-mono">Processing</span>
+          <div className="mt-3">
+            <span className="text-xs font-bold text-slate-800 line-clamp-1">{profile.address || 'Home Address'}</span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-500 truncate">To: {profile.upiId}</p>
+          <p className="mt-1 text-[11px] text-slate-500">Doorstep repair & service</p>
         </div>
 
         {/* Card 4: Official QC Protection */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Protection</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">Plant Quality</span>
             <div className="w-8 h-8 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600">
-              <ShieldCheck className="w-4 h-4" />
+              <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
@@ -140,40 +146,40 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       </div>
 
       {/* Appliances / Fans Registered Section */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs space-y-4">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h2 className="text-lg font-black text-slate-900">Your Registered Grand Air Fans</h2>
-            <p className="text-xs text-slate-500">Official warranty certificates registered under your name</p>
+            <p className="text-xs text-slate-500">Official 24-month warranty certificates registered under your name</p>
           </div>
           <button
             onClick={onScanAnother}
-            className="self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition-all"
+            className="self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
           >
             <QrCode className="w-3.5 h-3.5" />
             <span>+ Register Another Fan</span>
           </button>
         </div>
 
-        {appliances.length === 0 ? (
+        {safeAppliances.length === 0 ? (
           <div className="text-center py-12 px-4 space-y-3 bg-slate-50 border border-dashed border-slate-200 rounded-2xl">
             <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
               <Fan className="w-6 h-6 animate-pulse" />
             </div>
             <h3 className="text-sm font-bold text-slate-800">No Grand Air Fans Registered Yet</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Click the button below to open your camera and scan the QR code sticker on your fan box to activate your 24-month warranty and unlock ₹150 cashback!
+              Click the button below to open your camera and scan the QR code sticker on your fan box packaging to activate your 24-month manufacturer warranty!
             </p>
             <button
               onClick={onScanAnother}
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition-all"
+              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition-all cursor-pointer"
             >
-              Open Camera & Scan QR
+              Open Camera & Scan Box QR
             </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {appliances.map((item) => (
+            {safeAppliances.map((item) => (
               <div 
                 key={item.serialNumber}
                 className="bg-slate-50/80 hover:bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4 transition-all hover:shadow-md relative overflow-hidden"
@@ -192,8 +198,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       </div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
-                    Warranty Active
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
+                    24M Warranty Active
                   </span>
                 </div>
 
@@ -205,11 +211,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500 text-[11px]">Warranty Expiry:</span>
-                    <span className="font-bold text-slate-800">{new Date(item.warranty?.expiryDate || Date.now()).toLocaleDateString()}</span>
+                    <span className="font-bold text-slate-800">{formatExpiry(item.warranty?.expiryDate)}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500 text-[11px]">Cashback Payout:</span>
-                    <span className="font-bold text-emerald-700 font-mono">₹150 to {profile.upiId}</span>
+                    <span className="text-slate-500 text-[11px]">Installation Address:</span>
+                    <span className="font-medium text-slate-700 truncate max-w-[180px]">{profile.address || 'Home Address'}</span>
                   </div>
                 </div>
 
@@ -217,18 +223,18 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                 <div className="flex gap-2 pt-1">
                   <button
                     onClick={() => onInspectAppliance(item)}
-                    className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Digital Certificate</span>
                   </button>
                   <button
-                    onClick={() => alert(`Service ticket opened for ${item.serialNumber}. Grand Air technician will contact you on ${profile.phone}.`)}
-                    className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
+                    onClick={() => alert(`Service ticket opened for ${item.serialNumber}. Grand Air authorized service engineer will contact you on ${profile.phone}.`)}
+                    className="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                     title="Request Maintenance or Service"
                   >
                     <Wrench className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Service</span>
+                    <span>Service</span>
                   </button>
                 </div>
               </div>
@@ -257,4 +263,3 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     </div>
   );
 };
-

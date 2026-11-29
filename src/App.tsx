@@ -11,8 +11,12 @@ import { DigitalWarrantyCard } from './components/DigitalWarrantyCard';
 export const App: React.FC = () => {
   const [profile, setProfile] = useState<CustomerProfile | null>(() => CustomerApiService.getSavedProfile());
   const [appliances, setAppliances] = useState<ScannedUnitCertificate[]>(() => {
-    const saved = CustomerApiService.getSavedProfile();
-    return saved ? CustomerApiService.getRegisteredAppliances(saved.phone || saved.email) : [];
+    try {
+      const saved = CustomerApiService.getSavedProfile();
+      return saved ? CustomerApiService.getRegisteredAppliances(saved.phone || saved.email) : [];
+    } catch {
+      return [];
+    }
   });
   
   // Modals & Views
@@ -27,25 +31,29 @@ export const App: React.FC = () => {
     if (profile?.phone || profile?.email) {
       const id = profile.phone || profile.email;
       const cached = CustomerApiService.getRegisteredAppliances(id);
-      setAppliances(cached);
+      if (Array.isArray(cached)) {
+        setAppliances(cached);
+      }
 
       CustomerApiService.fetchCustomerRegisteredAppliances(id).then(fresh => {
         if (Array.isArray(fresh)) {
           setAppliances(fresh);
         }
-      });
+      }).catch(() => {});
     } else {
       setAppliances([]);
     }
   }, [profile?.phone, profile?.email]);
 
-  // Check URL query parameters if user scanned a QR via native camera (e.g. ?verify=GA-CF-... or ?sn=...)
+  // Check URL query parameters if user scanned a QR via native phone camera
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const snParam = params.get('verify') || params.get('sn') || params.get('code');
-    if (snParam) {
-      handleCodeScanned(snParam);
-    }
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const snParam = params.get('verify') || params.get('sn') || params.get('code');
+      if (snParam) {
+        handleCodeScanned(snParam);
+      }
+    } catch (e) {}
   }, []);
 
   const handleSaveProfile = (newProfile: CustomerProfile) => {
@@ -53,16 +61,15 @@ export const App: React.FC = () => {
     setProfile(newProfile);
     setIsOnboardingOpen(false);
 
-    // Strictly load appliances for this specific customer account only
     const id = newProfile.phone || newProfile.email;
     const local = CustomerApiService.getRegisteredAppliances(id);
-    setAppliances(local);
+    setAppliances(Array.isArray(local) ? local : []);
 
     CustomerApiService.fetchCustomerRegisteredAppliances(id).then(fresh => {
       if (Array.isArray(fresh)) setAppliances(fresh);
-    });
+    }).catch(() => {});
 
-    showToast(`Welcome, ${newProfile.name}! Profile & UPI details saved.`);
+    showToast(`Welcome, ${newProfile.name}! Customer details saved.`);
     
     // Automatically open camera scanner after onboarding
     setTimeout(() => {
@@ -88,7 +95,7 @@ export const App: React.FC = () => {
   // Called when camera scanner or photo upload finds a serial number
   const handleCodeScanned = async (serial: string) => {
     setIsScannerOpen(false);
-    showToast(`Verifying Grand Air Serial Key: ${serial}...`);
+    showToast(`Verifying Grand Air Box Serial: ${serial}...`);
 
     const result = await CustomerApiService.verifySerialNumber(serial);
     if (result.success && result.genuine && result.certificate) {
@@ -102,7 +109,7 @@ export const App: React.FC = () => {
     }
   };
 
-  // Warranty Registration & Dual Email Trigger
+  // Warranty Registration
   const handleRegisterWarranty = async (serialNumber: string) => {
     if (!profile) {
       setIsOnboardingOpen(true);
@@ -111,14 +118,17 @@ export const App: React.FC = () => {
     return await CustomerApiService.registerCustomerWarranty(serialNumber, profile);
   };
 
-  // After customer claims reward & activates warranty
+  // After customer activates warranty
   const handleClaimSuccess = (updatedUnit: ScannedUnitCertificate) => {
     if (profile) {
       CustomerApiService.saveRegisteredAppliance(updatedUnit, profile.phone || profile.email);
     }
-    setAppliances(prev => [updatedUnit, ...prev.filter(item => item.serialNumber !== updatedUnit.serialNumber)]);
+    setAppliances(prev => {
+      const prevList = Array.isArray(prev) ? prev : [];
+      return [updatedUnit, ...prevList.filter(item => item.serialNumber !== updatedUnit.serialNumber)];
+    });
     setScannedCandidate(null);
-    showToast(`🎉 ₹150 Cashback Initiated! Emails triggered to you and balajifansga@gmail.com.`);
+    showToast(`🎉 24-Month Warranty Activated! Certificate sent to ${profile?.email}.`);
   };
 
   return (
@@ -135,7 +145,7 @@ export const App: React.FC = () => {
         }}
         onEditProfile={() => setIsOnboardingOpen(true)}
         onLogout={handleLogout}
-        earnedRewards={appliances.length * 150}
+        activeCount={appliances.length}
       />
 
       {/* Main Customer Dashboard */}
@@ -154,11 +164,11 @@ export const App: React.FC = () => {
             </div>
             <h2 className="text-2xl font-black text-slate-900">Grand Air Customer Hub</h2>
             <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
-              Register your profile to scan fan QR codes, activate official 24-month warranties, and receive ₹150 instant UPI rewards.
+              Register your details and home installation address to scan fan box QR codes and activate your official 24-month manufacturer warranty.
             </p>
             <button
               onClick={() => setIsOnboardingOpen(true)}
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-500/20 transition-all"
+              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-500/20 transition-all cursor-pointer"
             >
               Get Started • Register Details
             </button>
@@ -170,10 +180,10 @@ export const App: React.FC = () => {
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 no-print">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
-            <strong className="text-slate-800 font-bold">Grand Air Electronics Pvt. Ltd.</strong> • Official Customer Warranty & Reward Portal
+            <strong className="text-slate-800 font-bold">Grand Air Electronics Pvt. Ltd.</strong> • Official Customer Warranty Portal
           </div>
           <div className="text-slate-400 text-[11px]">
-            Instant UPI Cashback • Digital QR Verification • ISO 9001:2015
+            Official 24-Month Manufacturer Warranty • Digital QR Verification • ISO 9001:2015
           </div>
         </div>
       </footer>
@@ -195,7 +205,7 @@ export const App: React.FC = () => {
         onScanSuccess={handleCodeScanned}
       />
 
-      {/* 3. Scanned Product & Cashback Claim Modal */}
+      {/* 3. Scanned Product Warranty Modal */}
       {scannedCandidate && profile && (
         <RewardClaimModal
           unit={scannedCandidate}
@@ -221,7 +231,7 @@ export const App: React.FC = () => {
           <span>{toastMessage}</span>
           <button 
             onClick={() => setToastMessage(null)} 
-            className="text-slate-400 hover:text-white ml-2 text-xs"
+            className="text-slate-400 hover:text-white ml-2 text-xs cursor-pointer"
           >
             ✕
           </button>
@@ -232,4 +242,3 @@ export const App: React.FC = () => {
 };
 
 export default App;
-
