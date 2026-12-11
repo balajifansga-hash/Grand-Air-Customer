@@ -171,10 +171,20 @@ export const CustomerApiService = {
 
     // 1. Try backend API verification
     try {
-      const res = await fetch(`${API_BASE}/verify/${encodeURIComponent(cleanSerial)}`);
+      const res = await fetch(`${API_BASE}/verify/${encodeURIComponent(cleanSerial)}`, {
+        signal: AbortSignal.timeout(25000)
+      });
       if (res.ok) {
         const data = await res.json();
         if (data && data.success && data.genuine && data.certificate) {
+          const wr = data.certificate.warrantyRegistration;
+          if (wr && (wr.customerName || wr.customerPhone)) {
+            return {
+              success: false,
+              genuine: false,
+              message: `This serial number (${cleanSerial}) is already registered for warranty! Each fan can only be registered once.`
+            };
+          }
           return data;
         }
       }
@@ -265,8 +275,11 @@ export const CustomerApiService = {
       if (res.ok && json?.success) {
         return json;
       }
-      if (json?.message) {
-        console.warn('Backend warranty registration notice:', json.message);
+      if (res.status === 409 || json?.alreadyRegistered || (!res.ok && json?.message)) {
+        return {
+          success: false,
+          message: json?.message || `This serial number (${cleanSerial}) is already registered for warranty!`
+        };
       }
     } catch (err: any) {
       console.warn('Backend warranty registration warning, falling back locally:', err);
