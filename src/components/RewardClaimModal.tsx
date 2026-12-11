@@ -143,12 +143,14 @@ export const RewardClaimModal: React.FC<RewardClaimModalProps> = ({
                   {profile.phone}
                 </div>
               </div>
-              <div className="col-span-2 p-2.5 bg-white/90 rounded-xl border border-blue-200/60">
-                <div className="text-[10px] uppercase font-bold text-slate-400">Installation Address</div>
-                <div className="font-medium text-slate-800 text-[11px] mt-0.5">
-                  {profile.address || 'Registered Residential Address'}
+              {profile.address && (
+                <div className="col-span-2 p-2.5 bg-white/90 rounded-xl border border-blue-200/60">
+                  <div className="text-[10px] uppercase font-bold text-slate-400">Installation Address</div>
+                  <div className="font-medium text-slate-800 text-[11px] mt-0.5">
+                    {profile.address}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -156,9 +158,13 @@ export const RewardClaimModal: React.FC<RewardClaimModalProps> = ({
           <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 flex items-start gap-2.5">
             <Mail className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <div className="font-bold text-slate-900">Automated Warranty Certificate Delivery:</div>
+              <div className="font-bold text-slate-900">Official Warranty Registration:</div>
               <p className="text-[11px] text-slate-600 leading-relaxed">
-                Official digital warranty certificate will be emailed directly to <strong>{profile.email}</strong> and registered with factory archives at <strong>balajifansga@gmail.com</strong>.
+                {profile.email ? (
+                  <>Official digital warranty certificate will be emailed directly to <strong>{profile.email}</strong> and registered with factory archives at <strong>balajifansga@gmail.com</strong>.</>
+                ) : (
+                  <>Your 24-month warranty will be registered under mobile number <strong>{profile.phone}</strong> and archived with Grand Air factory records.</>
+                )}
               </p>
             </div>
           </div>

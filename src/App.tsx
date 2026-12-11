@@ -130,7 +130,9 @@ export const App: React.FC = () => {
       return [updatedUnit, ...prevList.filter(item => item.serialNumber !== updatedUnit.serialNumber)];
     });
     setScannedCandidate(null);
-    showToast(`🎉 24-Month Warranty Activated! Certificate sent to ${profile?.email}.`);
+    showToast(profile?.email
+      ? `🎉 24-Month Warranty Activated! Certificate sent to ${profile.email}.`
+      : `🎉 24-Month Warranty Activated under ${profile?.phone || 'your account'}!`);
   };
 
   return (

@@ -3,8 +3,6 @@ import { CustomerProfile } from '../types';
 import { 
   User, 
   Phone, 
-  MapPin, 
-  Mail, 
   ShieldCheck, 
   ArrowRight, 
   Fan
@@ -25,15 +23,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 }) => {
   const [name, setName] = useState(initialProfile?.name || '');
   const [phone, setPhone] = useState(initialProfile?.phone || '');
-  const [address, setAddress] = useState(initialProfile?.address || '');
-  const [email, setEmail] = useState(initialProfile?.email || '');
   const [error, setError] = useState('');
 
   useEffect(() => {
     setName(initialProfile?.name || '');
     setPhone(initialProfile?.phone || '');
-    setAddress(initialProfile?.address || '');
-    setEmail(initialProfile?.email || '');
     setError('');
   }, [initialProfile]);
 
@@ -47,21 +41,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       setError('Please enter a valid 10-digit mobile number');
       return;
     }
-    if (!address.trim()) {
-      setError('Please enter your home / installation address');
-      return;
-    }
-    if (!email.trim() || !email.includes('@')) {
-      setError('Please enter a valid email address to receive your warranty certificate');
-      return;
-    }
 
     setError('');
     onSaveProfile({
       name: name.trim(),
       phone: phone.trim(),
-      address: address.trim(),
-      email: email.trim().toLowerCase(),
+      address: initialProfile?.address || '',
+      email: initialProfile?.email || '',
       registeredAt: initialProfile?.registeredAt || new Date().toISOString()
     });
   };
@@ -82,7 +68,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             Customer Warranty Registration
           </h2>
           <p className="text-blue-100 text-xs mt-1 leading-relaxed">
-            Register your buyer details and installation address to scan Grand Air fan boxes and activate your official 24-month manufacturer warranty.
+            Register your name and mobile number to scan Grand Air fan boxes and activate your official 24-month manufacturer warranty.
           </p>
 
           <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-bold">
@@ -133,41 +119,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl pl-12 pr-3.5 py-2.5 text-xs text-slate-900 font-mono font-medium placeholder-slate-400 transition-all outline-none"
               />
             </div>
-          </div>
-
-          {/* 3. Home / Installation Address */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-blue-600" />
-              <span>Home / Installation Address *</span>
-            </label>
-            <textarea
-              required
-              rows={2}
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="Enter house/flat no, street, area, city & pincode"
-              className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium placeholder-slate-400 transition-all outline-none resize-none"
-            />
-            <p className="text-[10px] text-slate-500 mt-1">
-              Your official warranty certificate will be registered to this home address.
-            </p>
-          </div>
-
-          {/* 4. Email Address */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-blue-600" />
-              <span>Email Address (for Digital Certificate) *</span>
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
-              className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium placeholder-slate-400 transition-all outline-none"
-            />
           </div>
 
           <div className="pt-2 flex gap-2">

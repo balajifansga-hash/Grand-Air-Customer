@@ -61,16 +61,22 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             </p>
 
             {/* Profile Credentials Pill */}
-            <div className="mt-4 flex flex-wrap gap-2 text-xs">
-              <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" />
-                <span className="max-w-[260px] truncate">{profile.address || 'Installation Address'}</span>
+            {(profile.address || profile.email) && (
+              <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                {profile.address && (
+                  <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" />
+                    <span className="max-w-[260px] truncate">{profile.address}</span>
+                  </div>
+                )}
+                {profile.email && (
+                  <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-blue-300 flex-shrink-0" />
+                    <span>{profile.email}</span>
+                  </div>
+                )}
               </div>
-              <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-blue-300 flex-shrink-0" />
-                <span>{profile.email}</span>
-              </div>
-            </div>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
@@ -116,16 +122,16 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
           <p className="mt-1 text-[11px] text-slate-500">Comprehensive manufacturer coverage</p>
         </div>
 
-        {/* Card 3: Installation Address */}
+        {/* Card 3: Registered Mobile */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Registered Address</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">Registered Mobile</span>
             <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
-              <MapPin className="w-4 h-4" />
+              <PhoneCall className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-xs font-bold text-slate-800 line-clamp-1">{profile.address || 'Home Address'}</span>
+            <span className="text-sm font-bold font-mono text-slate-800 line-clamp-1">{profile.phone}</span>
           </div>
           <p className="mt-1 text-[11px] text-slate-500">Doorstep repair & service</p>
         </div>
