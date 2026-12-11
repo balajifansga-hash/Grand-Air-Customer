@@ -7,7 +7,6 @@ import {
   Mail, 
   ShieldCheck, 
   ArrowRight, 
-  Sparkles,
   Fan
 } from 'lucide-react';
 
@@ -67,14 +66,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     });
   };
 
-  const handleFillDemo = () => {
-    setName('Rahul Sharma');
-    setPhone('9876543210');
-    setAddress('No. 42, Anna Nagar Main Road, Karur - 639001');
-    setEmail('rahul.sharma@gmail.com');
-    setError('');
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-md animate-fade-in overflow-y-auto">
       <div className="relative bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
@@ -85,14 +76,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
               <Fan className="w-6 h-6 text-white" />
             </div>
-            <button
-              type="button"
-              onClick={handleFillDemo}
-              className="text-[11px] font-bold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full border border-white/30 transition-all flex items-center gap-1"
-            >
-              <Sparkles className="w-3 h-3 text-amber-300" />
-              <span>Fill Demo Profile</span>
-            </button>
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
@@ -127,7 +110,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Rahul Sharma"
+              placeholder="Enter your full name"
               className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium placeholder-slate-400 transition-all outline-none"
             />
           </div>
@@ -146,7 +129,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 maxLength={10}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                placeholder="98765 43210"
+                placeholder="Enter 10-digit mobile number"
                 className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl pl-12 pr-3.5 py-2.5 text-xs text-slate-900 font-mono font-medium placeholder-slate-400 transition-all outline-none"
               />
             </div>
@@ -163,7 +146,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               rows={2}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="House/Flat No, Street, Area, City & Pincode"
+              placeholder="Enter house/flat no, street, area, city & pincode"
               className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium placeholder-slate-400 transition-all outline-none resize-none"
             />
             <p className="text-[10px] text-slate-500 mt-1">
@@ -182,7 +165,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="e.g. rahul.sharma@gmail.com"
+              placeholder="Enter your email address"
               className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium placeholder-slate-400 transition-all outline-none"
             />
           </div>

@@ -321,7 +321,7 @@ export const CameraQRScanner: React.FC<CameraQRScannerProps> = ({
                 type="text"
                 value={manualInput}
                 onChange={(e) => setManualInput(e.target.value)}
-                placeholder="e.g. GA-CF-202611-B01-0001"
+                placeholder="Enter serial number printed below QR"
                 className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-24 py-2.5 text-xs text-white font-mono placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
               <button
@@ -335,26 +335,6 @@ export const CameraQRScanner: React.FC<CameraQRScannerProps> = ({
 
             <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
               <span>Serial is printed beneath the QR sticker.</span>
-            </div>
-
-            {/* Quick Demo Test Buttons */}
-            <div className="pt-2 border-t border-slate-800">
-              <div className="text-[10px] text-slate-500 uppercase font-bold tracking-wider mb-1.5 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-400" />
-                <span>Quick Test Serials (Instant Click)</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {['GA-CF-202611-B04-0012', 'GA-CF-202611-B01-0001', 'GA-CF-202611-B01-0002'].map(s => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => handleDetectedCode(s)}
-                    className="px-2 py-1 bg-slate-800 hover:bg-blue-900/60 hover:border-blue-500 border border-slate-700 rounded-lg text-[10px] font-mono text-slate-300 hover:text-white transition-all cursor-pointer"
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
             </div>
           </form>
         </div>
