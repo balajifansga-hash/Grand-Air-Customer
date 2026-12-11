@@ -6,7 +6,10 @@ const getApiBase = (): string => {
     const customUrl = String(env.VITE_API_URL).trim();
     return customUrl.replace(/\/$/, '') + (customUrl.endsWith('/api') ? '' : '/api');
   }
-  return 'http://localhost:5000/api';
+  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    return 'http://localhost:5000/api';
+  }
+  return 'https://grand-air-backend.onrender.com/api';
 };
 
 const API_BASE = getApiBase();

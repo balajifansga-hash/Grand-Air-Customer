@@ -71,10 +71,12 @@ export const App: React.FC = () => {
 
     showToast(`Welcome, ${newProfile.name}! Customer details saved.`);
     
-    // Automatically open camera scanner after onboarding
-    setTimeout(() => {
-      setIsScannerOpen(true);
-    }, 400);
+    // Automatically open camera scanner after onboarding unless a QR serial was already scanned via URL
+    if (!scannedCandidate) {
+      setTimeout(() => {
+        setIsScannerOpen(true);
+      }, 400);
+    }
   };
 
   const handleLogout = () => {
