@@ -146,7 +146,7 @@ export const CustomerApiService = {
       const res = await fetch(`${API_BASE}/units/customer/${cleanId}`);
       if (res.ok) {
         const json = await res.json();
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        if (json.success && Array.isArray(json.data)) {
           const key = `${STORAGE_REGISTERED_UNITS}_${String(identifier).trim().toLowerCase()}`;
           localStorage.setItem(key, JSON.stringify(json.data));
           return json.data;
