@@ -216,12 +216,16 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                     <span className="font-mono font-bold text-blue-700">{item.serialNumber}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500 text-[11px]">Warranty Expiry:</span>
-                    <span className="font-bold text-slate-800">{formatExpiry(item.warranty?.expiryDate)}</span>
+                    <span className="text-slate-500 text-[11px]">Warranty Start:</span>
+                    <span className="font-bold text-slate-800">
+                      {item.warrantyRegistration?.registeredAt
+                        ? new Date(item.warrantyRegistration.registeredAt).toLocaleDateString()
+                        : new Date().toLocaleDateString()}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500 text-[11px]">Installation Address:</span>
-                    <span className="font-medium text-slate-700 truncate max-w-[180px]">{profile.address || 'Home Address'}</span>
+                    <span className="text-slate-500 text-[11px]">Warranty End:</span>
+                    <span className="font-bold text-emerald-700">{formatExpiry(item.warranty?.expiryDate)}</span>
                   </div>
                 </div>
 

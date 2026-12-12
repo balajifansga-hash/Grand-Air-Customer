@@ -117,15 +117,20 @@ export const DigitalWarrantyCard: React.FC<DigitalWarrantyCardProps> = ({
                 <span className="text-[10px] text-slate-400 font-bold uppercase block">Contact Mobile</span>
                 <span className="font-mono font-bold text-slate-900 block mt-0.5">{profile.phone}</span>
               </div>
-              <div className="col-span-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Installation Address</span>
-                <span className="font-medium text-slate-800 text-[11px] block mt-0.5">{profile.address || 'Registered Residential Address'}</span>
-              </div>
-              <div className="col-span-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+              {profile.address && (
+                <div className="col-span-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                  <span className="text-[10px] text-slate-400 font-bold uppercase block">Installation Address</span>
+                  <span className="font-medium text-slate-800 text-[11px] block mt-0.5">{profile.address}</span>
+                </div>
+              )}
+              <div className="col-span-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block">Warranty Validity</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase block">Warranty Period</span>
                   <span className="font-bold text-emerald-700 block mt-0.5">
-                    Valid Until: {formatExpiry(unit.warranty?.expiryDate)}
+                    {unit.warrantyRegistration?.registeredAt
+                      ? new Date(unit.warrantyRegistration.registeredAt).toLocaleDateString()
+                      : new Date().toLocaleDateString()}{' '}
+                    → {formatExpiry(unit.warranty?.expiryDate)}
                   </span>
                 </div>
                 <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px] uppercase">
