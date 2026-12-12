@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GrandAirLogo } from './GrandAirLogo';
 import { CustomerProfile } from '../types';
 import { 
   User, 
@@ -58,10 +59,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         
         {/* Top Header Banner */}
         <div className="bg-gradient-to-br from-blue-700 via-indigo-700 to-slate-900 p-6 text-white relative">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
               <Fan className="w-6 h-6 text-white" />
             </div>
+            <GrandAirLogo variant="light" accent="blue" className="h-7 w-auto" />
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">

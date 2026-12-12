@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { GrandAirLogo } from './GrandAirLogo';
 import { ScannedUnitCertificate, CustomerProfile } from '../types';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
@@ -54,7 +55,7 @@ export const DigitalWarrantyCard: React.FC<DigitalWarrantyCardProps> = ({
                 <Fan className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-base font-black tracking-wider text-slate-900">GRAND AIR</div>
+                <GrandAirLogo variant="dark" accent="blue" className="h-6 w-auto" />
                 <div className="text-[10px] font-bold text-blue-700 uppercase tracking-widest">
                   Electronic Certificate of Authenticity
                 </div>
