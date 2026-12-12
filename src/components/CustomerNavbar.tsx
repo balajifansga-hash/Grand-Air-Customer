@@ -31,7 +31,7 @@ export const CustomerNavbar: React.FC<CustomerNavbarProps> = ({
           {/* Brand Logo */}
           <div className="flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-700 flex items-center justify-center shadow-md shadow-blue-500/20 group flex-shrink-0">
-              <Fan className="w-4 h-4 sm:w-5 sm:h-5 text-white group-hover:rotate-180 transition-transform duration-700" />
+              <Fan className="w-4 h-4 sm:w-5 sm:h-5 text-white animate-[spin_3s_linear_infinite]" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
