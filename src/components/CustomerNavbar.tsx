@@ -28,16 +28,16 @@ export const CustomerNavbar: React.FC<CustomerNavbarProps> = ({
       <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
           {/* Brand Logo */}
-          <div className="flex items-center gap-2.5 cursor-pointer select-none">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-700 flex items-center justify-center shadow-md shadow-blue-500/20 group">
-              <Fan className="w-5 h-5 text-white group-hover:rotate-180 transition-transform duration-700" />
+          <div className="flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-700 flex items-center justify-center shadow-md shadow-blue-500/20 group flex-shrink-0">
+              <Fan className="w-4 h-4 sm:w-5 sm:h-5 text-white group-hover:rotate-180 transition-transform duration-700" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-black tracking-wider text-slate-900 font-sans">
+                <span className="text-sm sm:text-base font-black tracking-wider text-slate-900 font-sans whitespace-nowrap">
                   GRAND AIR
                 </span>
-                <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                <span className="hidden sm:inline-block text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
                   Customer
                 </span>
               </div>
@@ -48,7 +48,7 @@ export const CustomerNavbar: React.FC<CustomerNavbarProps> = ({
           </div>
 
           {/* Action buttons & Profile */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             {/* Warranty Status Pill */}
             {profile && (
               <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
@@ -60,23 +60,23 @@ export const CustomerNavbar: React.FC<CustomerNavbarProps> = ({
             {/* Scan Product Button */}
             <button
               onClick={onOpenScanner}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-[11px] sm:text-xs shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             >
-              <QrCode className="w-4 h-4" />
+              <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
               <span className="sm:hidden">Scan</span>
               <span className="hidden sm:inline">Scan Box QR</span>
             </button>
 
             {/* Customer Profile badge & Logout */}
             {profile ? (
-              <div className="flex items-center gap-1 sm:gap-1.5 border-l border-slate-200 pl-2 sm:pl-3">
+              <div className="flex items-center gap-1 sm:gap-1.5 border-l border-slate-200 pl-1.5 sm:pl-3">
                 <button
                   onClick={onEditProfile}
-                  className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-800 font-semibold transition-all cursor-pointer"
+                  className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-800 font-semibold transition-all cursor-pointer"
                   title="Edit Customer Profile"
                 >
                   <User className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-                  <span className="max-w-[60px] sm:max-w-[120px] truncate">{profile.name}</span>
+                  <span className="max-w-[52px] sm:max-w-[120px] truncate">{profile.name}</span>
                 </button>
                 <button
                   onClick={onLogout}
