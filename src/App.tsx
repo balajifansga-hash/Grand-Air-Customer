@@ -35,11 +35,21 @@ export const App: React.FC = () => {
         setAppliances(cached);
       }
 
-      CustomerApiService.fetchCustomerRegisteredAppliances(id).then(fresh => {
-        if (Array.isArray(fresh)) {
-          setAppliances(fresh);
-        }
-      }).catch(() => {});
+      const syncAppliances = () => {
+        CustomerApiService.fetchCustomerRegisteredAppliances(id).then(fresh => {
+          if (Array.isArray(fresh)) {
+            setAppliances(fresh);
+          }
+        }).catch(() => {});
+      };
+
+      syncAppliances();
+      const interval = setInterval(syncAppliances, 10000);
+      window.addEventListener('focus', syncAppliances);
+      return () => {
+        clearInterval(interval);
+        window.removeEventListener('focus', syncAppliances);
+      };
     } else {
       setAppliances([]);
     }
