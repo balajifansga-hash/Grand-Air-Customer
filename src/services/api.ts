@@ -17,41 +17,6 @@ const STORAGE_PROFILE_KEY = 'grand_air_customer_profile';
 const STORAGE_REGISTERED_UNITS = 'grand_air_customer_registered_units';
 const STORAGE_EMAILS_KEY = 'grand_air_customer_emails';
 
-export const FALLBACK_MANUFACTURED_UNITS = [
-  {
-    serialNumber: 'GA-CF-202611-B04-0012',
-    productName: 'Grand Air Active Air Ceiling Fan (1200mm / 48")',
-    modelNumber: 'Active Air 1200mm',
-    batchNumber: 'GA-B20261109-004',
-    verificationCode: '8K92-M4P7',
-    status: 'manufactured'
-  },
-  {
-    serialNumber: 'GA-CF-202611-B01-0001',
-    productName: 'Grand Air Active Air Ceiling Fan (1200mm / 48")',
-    modelNumber: 'Active Air 1200mm',
-    batchNumber: 'GA-B20261109-001',
-    verificationCode: '7T4X-9L2R',
-    status: 'manufactured'
-  },
-  {
-    serialNumber: 'GA-CF-202611-B01-0002',
-    productName: 'Grand Air Active Air Ceiling Fan (1200mm / 48")',
-    modelNumber: 'Active Air 1200mm',
-    batchNumber: 'GA-B20261109-001',
-    verificationCode: '9H3W-1B8C',
-    status: 'manufactured'
-  },
-  {
-    serialNumber: 'GA-CF-202611-B01-0003',
-    productName: 'Grand Air Active Air Ceiling Fan (1200mm / 48")',
-    modelNumber: 'Active Air 1200mm',
-    batchNumber: 'GA-B20261109-001',
-    verificationCode: '5K2P-7N9A',
-    status: 'manufactured'
-  }
-];
-
 export const CustomerApiService = {
   // Local profile persistence
   getSavedProfile(): CustomerProfile | null {
