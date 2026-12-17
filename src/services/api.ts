@@ -158,7 +158,7 @@ export const CustomerApiService = {
     return this.getRegisteredAppliances(identifier);
   },
 
-  // Verify Serial Number from scanned QR code
+  // Verify Serial Number from scanned QR code (backend-authoritative, zero fake fallback)
   async verifySerialNumber(serialNumber: string): Promise<{
     success: boolean;
     genuine: boolean;
@@ -169,85 +169,39 @@ export const CustomerApiService = {
     const match = raw.match(/GA-[A-Z0-9]{2,4}-\d{6}-B\d{2,4}-\d{3,5}/i);
     const cleanSerial = match ? match[0].toUpperCase() : raw.toUpperCase();
 
-    // 1. Try backend API verification
     try {
       const res = await fetch(`${API_BASE}/verify/${encodeURIComponent(cleanSerial)}`, {
         signal: AbortSignal.timeout(25000)
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.success && data.genuine && data.certificate) {
-          const wr = data.certificate.warrantyRegistration;
-          if (wr && (wr.customerName || wr.customerPhone)) {
-            return {
-              success: false,
-              genuine: false,
-              message: `This serial number (${cleanSerial}) is already registered for warranty! Each fan can only be registered once.`
-            };
-          }
-          return data;
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.success && data.genuine && data.certificate) {
+        const cert = data.certificate;
+        const wr = cert.warrantyRegistration;
+        if (cert.isWarrantyRegistered || (wr && (wr.customerName || wr.customerPhone || wr.registeredAt))) {
+          return {
+            success: false,
+            genuine: false,
+            message: `This serial number (${cleanSerial}) is already registered for warranty! Each fan can only be registered once.`
+          };
         }
+        return data;
       }
-    } catch (err: any) {
-      console.warn('Backend verification call error, checking local active registry:', err);
-    }
-
-    // 2. High-resilience fallback for manufactured Active Air ceiling fans
-    const isStandardSerial = /^GA-[A-Z]{2}-\d{6}-B\d{2,3}-\d{4}$/.test(cleanSerial) ||
-      cleanSerial.startsWith('GA-CF-') ||
-      FALLBACK_MANUFACTURED_UNITS.some(u => u.serialNumber === cleanSerial);
-
-    if (isStandardSerial) {
-      const match = FALLBACK_MANUFACTURED_UNITS.find(u => u.serialNumber === cleanSerial);
-      const now = new Date();
-      const expiry = new Date(now);
-      expiry.setFullYear(expiry.getFullYear() + 2);
-
-      const cert: ScannedUnitCertificate = {
-        organization: 'Grand Air Electronics Pvt Ltd',
-        productName: match?.productName || 'Grand Air Active Air Ceiling Fan (1200mm / 48")',
-        modelNumber: match?.modelNumber || 'Active Air 1200mm',
-        serialNumber: cleanSerial,
-        verificationCode: match?.verificationCode || '8K92-M4P7',
-        category: 'ceiling_fan',
-        batchNumber: match?.batchNumber || 'GA-B20261109-002',
-        manufacturingDate: new Date().toISOString(),
-        plantLocation: 'Grand Air Main Plant #1 (Coimbatore)',
-        qcStamp: 'QC-PASSED-ISO9001',
-        qcPassed: true,
-        lifecycleStatus: 'manufactured',
-        specs: {
-          sweepMm: 1200,
-          rpm: 370,
-          powerWatts: 55,
-          color: 'Glossy Rich Brown / Black',
-          warrantyMonths: 24
-        },
-        warranty: {
-          active: true,
-          totalMonths: 24,
-          expiryDate: expiry.toISOString(),
-          remainingDays: 730
-        },
-        verificationCount: 1,
-        lastScannedAt: new Date().toISOString()
-      };
 
       return {
-        success: true,
-        genuine: true,
-        certificate: cert
+        success: false,
+        genuine: false,
+        message: data?.message || `Serial number "${cleanSerial}" is not registered in Grand Air official records.`
+      };
+    } catch {
+      return {
+        success: false,
+        genuine: false,
+        message: 'Unable to reach Grand Air verification server. Please check your internet connection and try again.'
       };
     }
-
-    return {
-      success: false,
-      genuine: false,
-      message: `Serial number "${cleanSerial}" is not registered in Grand Air official records.`
-    };
   },
 
-  // Register Customer Warranty (activates 24-month warranty & triggers automated confirmation email)
+  // Register Customer Warranty (backend-authoritative, never activates locally on failure)
   async registerCustomerWarranty(serialNumber: string, profile: CustomerProfile): Promise<{
     success: boolean;
     message: string;
@@ -257,7 +211,6 @@ export const CustomerApiService = {
     const match = raw.match(/GA-[A-Z0-9]{2,4}-\d{6}-B\d{2,4}-\d{3,5}/i);
     const cleanSerial = match ? match[0].toUpperCase() : raw.toUpperCase();
 
-    // 1. Try registering through Backend API
     try {
       const res = await fetch(`${API_BASE}/units/${encodeURIComponent(cleanSerial)}/register-warranty`, {
         method: 'POST',
@@ -265,100 +218,36 @@ export const CustomerApiService = {
         body: JSON.stringify({
           customerName: profile.name,
           customerPhone: profile.phone,
-          customerEmail: profile.email,
-          customerAddress: profile.address,
-          customerCity: profile.address || 'Grand Air Customer',
+          customerEmail: profile.email || '',
+          customerAddress: profile.address || '',
+          customerCity: profile.city || profile.address || '',
           dealerName: 'Grand Air Box Packaging QR Scan'
-        })
+        }),
+        signal: AbortSignal.timeout(25000)
       });
       const json = await res.json().catch(() => null);
       if (res.ok && json?.success) {
         return json;
       }
-      if (res.status === 409 || json?.alreadyRegistered || (!res.ok && json?.message)) {
-        return {
-          success: false,
-          message: json?.message || `This serial number (${cleanSerial}) is already registered for warranty!`
-        };
-      }
-    } catch (err: any) {
-      console.warn('Backend warranty registration warning, falling back locally:', err);
+      return {
+        success: false,
+        message: json?.message || `Unable to register warranty for ${cleanSerial}. Please try again.`
+      };
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to reach Grand Air server. Warranty was not activated — please retry when online.'
+      };
     }
-
-    // 2. High-resilience local claim & confirmation generation
-    const custHtml = `<h3>Warranty Activated Successfully</h3><p>Dear ${profile.name}, your Grand Air Active Air Ceiling Fan (${cleanSerial}) is covered under our 24-month comprehensive factory warranty.</p><p><strong>Registered Address:</strong> ${profile.address}</p><p><strong>Contact:</strong> ${profile.phone}</p>`;
-    const mockEmailCust: EmailRecord = {
-      id: `mail-cust-${Date.now()}`,
-      to: profile.email || `${profile.name.toLowerCase().replace(/\s+/g, '')}@gmail.com`,
-      from: 'Grand Air <balajifansga@gmail.com>',
-      recipientType: 'customer',
-      subject: `🎉 24-Month Warranty Activated - ${cleanSerial}`,
-      sentAt: new Date().toISOString(),
-      status: 'delivered',
-      html: custHtml,
-      bodyHtml: custHtml,
-      serialNumber: cleanSerial,
-      customerName: profile.name,
-      customerAddress: profile.address
-    };
-
-    const mgmtHtml = `<h3>New Customer Product Warranty Registration</h3><p>Customer: ${profile.name} (${profile.phone})<br/>Address: ${profile.address}<br/>Email: ${profile.email}<br/>Serial: ${cleanSerial}</p>`;
-    const mockEmailMgmt: EmailRecord = {
-      id: `mail-mgmt-${Date.now()}`,
-      to: 'balajifansga@gmail.com',
-      from: 'Grand Air System <balajifansga@gmail.com>',
-      recipientType: 'management',
-      subject: `⚡ New Customer Warranty: ${profile.name} (${cleanSerial})`,
-      sentAt: new Date().toISOString(),
-      status: 'delivered',
-      html: mgmtHtml,
-      bodyHtml: mgmtHtml,
-      serialNumber: cleanSerial,
-      customerName: profile.name,
-      customerAddress: profile.address
-    };
-
-    try {
-      const existing = JSON.parse(localStorage.getItem(STORAGE_EMAILS_KEY) || '[]');
-      existing.unshift(mockEmailCust, mockEmailMgmt);
-      localStorage.setItem(STORAGE_EMAILS_KEY, JSON.stringify(existing));
-    } catch {}
-
-    return {
-      success: true,
-      message: `24-Month Warranty activated successfully! Confirmation email sent to ${profile.email} and balajifansga@gmail.com.`,
-      data: {
-        registration: {
-          customerName: profile.name,
-          customerPhone: profile.phone,
-          customerEmail: profile.email,
-          customerAddress: profile.address,
-          registeredAt: new Date().toISOString()
-        }
-      }
-    };
   },
 
-  // Fetch sent emails for preview
+  // Fetch local cached email notifications if any (never calls admin-only /api/emails)
   async getEmailLogs(): Promise<EmailRecord[]> {
-    let backendEmails: EmailRecord[] = [];
     try {
-      const res = await fetch(`${API_BASE}/emails`);
-      if (res.ok) {
-        const json = await res.json();
-        backendEmails = json.data || [];
-      }
-    } catch {}
-
-    let localEmails: EmailRecord[] = [];
-    try {
-      localEmails = JSON.parse(localStorage.getItem(STORAGE_EMAILS_KEY) || '[]');
-    } catch {}
-
-    const map = new Map<string, EmailRecord>();
-    [...backendEmails, ...localEmails].forEach(item => {
-      if (item && item.id) map.set(item.id, item);
-    });
-    return Array.from(map.values());
+      const localEmails = JSON.parse(localStorage.getItem(STORAGE_EMAILS_KEY) || '[]');
+      return Array.isArray(localEmails) ? localEmails : [];
+    } catch {
+      return [];
+    }
   }
 };
